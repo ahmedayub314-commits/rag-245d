@@ -1,0 +1,33 @@
+{
+  "name": "rag-245d",
+  "version": "1.0.0",
+  "description": "Retrieval-augmented generation over Minnesota Statutes chapter 245D, with a retrieval evaluation harness",
+  "main": "index.js",
+  "scripts": {
+    "ingest": "tsx src/ingest.ts",
+    "build:index": "tsx src/build-index.ts",
+    "eval": "tsx src/eval.ts",
+    "ask": "tsx src/ask.ts",
+    "serve": "tsx src/server.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "eval:judge": "tsx src/eval-judge.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@huggingface/transformers": "^4.3.2",
+    "better-sqlite3": "^13.2.0",
+    "sqlite-vec": "^0.1.9"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

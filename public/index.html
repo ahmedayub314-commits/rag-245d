@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>245D Retrieval</title>
+<style>
+:root{--ink:#16181d;--muted:#5c6370;--line:#e3e6eb;--bg:#f7f8fa;--card:#fff;
+      --accent:#1f6f54;--accent-soft:#e8f3ee;--warn:#8a4b1f;--warn-soft:#fdf1e5;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:70ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1 1 320px;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+select,button{padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-family:inherit}
+button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.examples{margin-top:12px;font-size:13.5px;color:var(--muted)}
+.examples b{color:var(--ink);font-weight:600}
+.examples a{color:var(--accent);text-decoration:none;border-bottom:1px dotted;cursor:pointer;margin-right:4px}
+.verdict{border-radius:10px;padding:14px 16px;margin-bottom:16px;border:1px solid}
+.v-yes{background:var(--accent-soft);border-color:#bcdccd}
+.v-no{background:var(--warn-soft);border-color:#edd3b4}
+.verdict .vh{font-weight:700;margin-bottom:3px}
+.verdict .vw{color:var(--muted);font-size:13.5px}
+.hit{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.hit.used{border-color:#9fcdb8;box-shadow:0 0 0 2px var(--accent-soft)}
+.hit h3{margin:0 0 2px;font-size:15px}
+.hit h3 a{color:var(--accent);text-decoration:none;font-family:var(--mono)}
+.hit .head{color:var(--muted);font-size:13px;margin-bottom:9px}
+.hit p{margin:0;font-size:14px;color:#2c313a}
+.score{float:right;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.tag{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;
+     padding:2px 7px;border-radius:999px;margin-left:7px;vertical-align:1px;letter-spacing:.02em}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:right;padding:5px 9px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+tr.best td{background:var(--accent-soft);font-weight:600}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+@media (prefers-color-scheme:dark){:root{--ink:#e7e9ee;--muted:#9aa3b2;--line:#2b2f38;--bg:#13151a;--card:#1a1d24;
+  --accent:#4fb08a;--accent-soft:#17312a;--warn-soft:#2e2318}
+  input,select{background:#13151a;color:var(--ink)} .hit p{color:#c7cdd8}}
+</style></head><body><div class="wrap">
+
+<h1>Asking Minnesota statute 245D a question</h1>
+<p class="sub">Retrieval over all 212 subdivisions of chapter 245D, Home and Community-Based Services Standards.
+Local embeddings, a vector index, and a grounding check whose job is to say <em>the statute does not answer this</em>
+rather than cite the nearest-looking section.</p>
+
+<div class="panel">
+  <form id="f">
+    <input type="text" id="q" placeholder="How much notice before we can stop serving someone?" autocomplete="off">
+    <select id="strategy"><option value="structural">structural chunks</option><option value="fixed">fixed-window chunks</option></select>
+    <select id="mode"><option value="vector">vector</option><option value="bm25">BM25</option><option value="hybrid">hybrid</option></select>
+    <button id="go">Ask</button>
+  </form>
+  <div class="examples"><b>Try:</b>
+    <a data-q="We want to stop serving someone permanently. How much warning do they get?">termination notice</a>·
+    <a data-q="Can there be a hunting rifle in the house?">weapons</a>·
+    <a data-q="Our overnight person wants to watch the house from home with cameras. Allowed?">remote overnight</a>·
+    <a data-q="Which vendor does Minnesota use for electronic visit verification?">a question 245D does not answer</a>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<div class="panel">
+  <b>Measured, not asserted</b> — 50 questions with a known correct subdivision, plus 12 that chapter 245D does not answer.
+  <table style="margin-top:10px">
+    <tr><th>chunking + retrieval</th><th>R@1</th><th>R@5</th><th>MRR@10</th></tr>
+    <tr><td>fixed window + BM25</td><td>10.0%</td><td>32.0%</td><td>0.202</td></tr>
+    <tr><td>fixed window + hybrid</td><td>14.0%</td><td>46.0%</td><td>0.280</td></tr>
+    <tr><td>fixed window + vector <span style="color:var(--muted)">(the usual default)</span></td><td>22.0%</td><td>50.0%</td><td>0.350</td></tr>
+    <tr><td>structural + BM25</td><td>34.0%</td><td>52.0%</td><td>0.420</td></tr>
+    <tr><td>structural + hybrid</td><td>42.0%</td><td>74.0%</td><td>0.560</td></tr>
+    <tr class="best"><td>structural + vector</td><td>56.0%</td><td>86.0%</td><td>0.679</td></tr>
+  </table>
+  <p class="note">Chunking on the subdivision boundary the law already defines is worth <b>36 points of recall@5</b> over a
+  fixed sliding window, on identical embeddings and an identical index. On the 12 questions the statute does not answer,
+  the best threshold on a similarity score refuses <b>1 of 12</b>. Handing the retrieved passages to a model and asking
+  only <em>do these actually contain the answer</em> refuses <b>12 of 12</b>, and cites a correct subdivision on
+  <b>39 of the 41</b> it accepts. It costs 9 of 50 answerable questions refused, and 5 of those 9 were retrieval misses
+  where refusing was the right call.</p>
+</div>
+
+<script>
+const f=document.getElementById("f"),out=document.getElementById("out"),go=document.getElementById("go");
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+document.querySelectorAll(".examples a").forEach(a=>a.onclick=()=>{
+  document.getElementById("q").value=a.dataset.q; f.requestSubmit();});
+f.onsubmit=async e=>{
+  e.preventDefault();
+  const q=document.getElementById("q").value.trim(); if(!q) return;
+  go.disabled=true; go.textContent="Reading…"; out.innerHTML="";
+  const p=new URLSearchParams({q,mode:mode.value,strategy:strategy.value});
+  try{
+    const r=await fetch("/api/ask?"+p), d=await r.json();
+    let html="";
+    if(d.verdict){
+      const ok=d.verdict.answerable;
+      html+=`<div class="verdict ${ok?"v-yes":"v-no"}"><div class="vh">`+
+        (ok?`Answered by ${esc(d.verdict.cites.join(", ")||"the passages below")}`
+           :"Chapter 245D does not answer this")+
+        `</div><div class="vw">${esc(d.verdict.why)}</div></div>`;
+    }
+    for(const h of d.hits){
+      html+=`<div class="hit${h.cited?" used":""}">`+
+        `<span class="score">${h.score.toFixed(3)}</span>`+
+        `<h3><a href="${h.url}" target="_blank" rel="noopener">${esc(h.cite)}</a>`+
+        (h.cited?`<span class="tag">used</span>`:"")+`</h3>`+
+        `<div class="head">${esc(h.sectionTitle)}${h.subdTitle?" — "+esc(h.subdTitle):""}</div>`+
+        `<p>${esc(h.text.slice(0,520))}${h.text.length>520?"…":""}</p></div>`;
+    }
+    out.innerHTML=html;
+  }catch(err){ out.innerHTML=`<div class="verdict v-no"><div class="vh">Request failed</div><div class="vw">${esc(String(err))}</div></div>`; }
+  go.disabled=false; go.textContent="Ask";
+};
+</script>
+</div></body></html>

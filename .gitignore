@@ -1,0 +1,5 @@
+node_modules/
+.env
+data/
+corpus-raw.html
+eval/results-*.json
